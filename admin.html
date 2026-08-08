@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>MediCart Admin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b9f80' d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.24 12.54H12v4.24h-4.24v-4.24H6.89a5.65 5.65 0 0 1 .01-10.53h1.93V17.7H6.89a5.65 5.65 0 0 1-.01-10.53h1.93z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/css/admin.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("medicart_theme");
+        var d = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", t || (d ? "dark" : "light"));
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ======= LOGIN SCREEN ======= -->
+  <div class="admin-login" id="adminLogin">
+    <form class="login-card" id="loginForm">
+      <span class="login-logo" aria-hidden="true">&#10010;</span>
+      <h1>MediCart Admin</h1>
+      <p class="login-sub">Enter your password to continue.</p>
+      <input type="password" id="loginPassword" placeholder="Admin password" aria-label="Admin password" autocomplete="current-password" required />
+      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      <p class="login-hint">Default password: <code>admin123</code></p>
+      <p class="login-error" id="loginError" role="alert"></p>
+    </form>
+  </div>
+
+  <!-- ======= APP (hidden until login) ======= -->
+  <div class="admin-app" id="adminApp" hidden>
+    <header class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-icon" aria-hidden="true">&#10010;</span>
+          <span class="brand-name">Medi<span class="brand-accent">Cart</span> <span class="admin-badge">Admin</span></span>
+        </a>
+        <div class="admin-topbar-actions">
+          <button class="btn btn-ghost" id="themeToggle" aria-label="Toggle dark mode">&#127769;</button>
+          <button class="btn btn-outline" id="viewStoreBtn">View Store</button>
+          <button class="btn btn-danger" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <nav class="admin-nav" id="adminNav">
+          <button class="admin-nav-link active" data-page="dashboard">Dashboard</button>
+          <button class="admin-nav-link" data-page="products">Products</button>
+          <button class="admin-nav-link" data-page="orders">Orders</button>
+          <button class="admin-nav-link" data-page="blood">Blood Bank</button>
+          <button class="admin-nav-link" data-page="messages">Messages</button>
+          <button class="admin-nav-link" data-page="subscribers">Subscribers</button>
+        </nav>
+      </aside>
+
+      <main class="admin-main">
+        <!-- Dashboard -->
+        <section class="admin-page" data-page="dashboard">
+          <h2 class="admin-page-title">Dashboard</h2>
+          <p class="admin-page-sub">Overview of your MediCart store.</p>
+          <div class="stat-grid" id="dashboardStats">
+            <div class="stat-card"><span class="stat-label">Products</span><strong class="stat-value" id="statProducts">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Orders</span><strong class="stat-value" id="statOrders">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Pending Orders</span><strong class="stat-value" id="statPending">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Messages</span><strong class="stat-value" id="statMessages">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Subscribers</span><strong class="stat-value" id="statSubscribers">0</strong></div>
+            <div class="stat-card"><span class="stat-label">Revenue</span><strong class="stat-value" id="statRevenue">&#2547;0</strong></div>
+          </div>
+          <div class="dashboard-recent">
+            <h3>Recent Orders</h3>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr>
+                </thead>
+                <tbody id="recentOrdersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Products -->
+        <section class="admin-page" data-page="products" hidden>
+          <div class="admin-page-head">
+            <div>
+              <h2 class="admin-page-title">Products</h2>
+              <p class="admin-page-sub">Add, edit, or remove products from the storefront.</p>
+            </div>
+            <button class="btn btn-primary" id="addProductBtn">+ Add Product</button>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>ID</th><th>Name</th><th>Category</th><th>Volume</th><th>Price</th><th>Old Price</th><th>Rx</th><th>Rating</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Orders -->
+        <section class="admin-page" data-page="orders" hidden>
+          <h2 class="admin-page-title">Orders</h2>
+          <p class="admin-page-sub">Track and update customer orders.</p>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>ID</th><th>Items</th><th>Subtotal</th><th>Delivery</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Blood bank -->
+        <section class="admin-page" data-page="blood" hidden>
+          <h2 class="admin-page-title">Blood Bank</h2>
+          <p class="admin-page-sub">Update blood type availability and stock levels.</p>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Type</th><th>Status</th><th>Stock Level</th></tr>
+              </thead>
+              <tbody id="bloodBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Messages -->
+        <section class="admin-page" data-page="messages" hidden>
+          <h2 class="admin-page-title">Messages</h2>
+          <p class="admin-page-sub">Contact messages from the storefront.</p>
+          <div id="messagesList"></div>
+        </section>
+
+        <!-- Subscribers -->
+        <section class="admin-page" data-page="subscribers" hidden>
+          <h2 class="admin-page-title">Subscribers</h2>
+          <p class="admin-page-sub">Newsletter subscribers.</p>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Email</th><th>Subscribed At</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="subscribersBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======= PRODUCT MODAL ======= -->
+  <div class="modal-backdrop" id="productModal" hidden>
+    <form class="modal" id="productForm">
+      <div class="modal-head">
+        <h3 id="productModalTitle">Add Product</h3>
+        <button type="button" class="modal-close" data-close-modal>&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="productId" />
+        <label class="field">
+          <span>Product name</span>
+          <input type="text" id="productName" required />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Volume / size</span>
+            <input type="text" id="productVol" required />
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="productCategory" required></select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Price (&#2547;)</span>
+            <input type="number" id="productPrice" min="0" step="0.01" required />
+          </label>
+          <label class="field">
+            <span>Old price (optional)</span>
+            <input type="number" id="productOldPrice" min="0" step="0.01" />
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Emoji icon</span>
+            <input type="text" id="productEmoji" maxlength="8" required />
+          </label>
+          <label class="field">
+            <span>Rating (0-5)</span>
+            <input type="number" id="productRating" min="0" max="5" step="0.1" required />
+          </label>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="productRx" />
+          <span>Prescription required (Rx)</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Product</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
