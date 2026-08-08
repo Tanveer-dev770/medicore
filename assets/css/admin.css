@@ -612,6 +612,12 @@ body {
   cursor: pointer;
 }
 
+.pay-trx {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
 /* ---------------- Blood controls ---------------- */
 .blood-controls {
   display: flex;

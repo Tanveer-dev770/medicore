@@ -246,6 +246,109 @@ checkoutBtn.addEventListener("click", () => {
     showToast("Your cart is empty.");
     return;
   }
+  openCheckout();
+});
+
+/* ---------------- Checkout & payment methods ---------------- */
+const checkoutModal = document.getElementById("checkoutModal");
+const checkoutClose = document.getElementById("checkoutClose");
+const checkoutSummary = document.getElementById("checkoutSummary");
+const paymentDetails = document.getElementById("paymentDetails");
+const placeOrderBtn = document.getElementById("placeOrderBtn");
+
+const PAYMENT_METHODS = {
+  bkash: {
+    label: "bKash",
+    number: "01712 345 678",
+    note: "Send money to the bKash number above, then enter the Sender (TrxID) below.",
+    placeholder: "bKash TrxID (e.g. 9JK4K2L3M5)"
+  },
+  nagad: {
+    label: "Nagad",
+    number: "01912 345 678",
+    note: "Send money to the Nagad number above, then enter the TrxID below.",
+    placeholder: "Nagad TrxID (e.g. NRB3A1C2D7)"
+  },
+  bank: {
+    label: "Bank Transfer",
+    number: "AC-101-0781452",
+    note: "Transfer to the account below, then enter your transaction reference.",
+    placeholder: "Transaction reference / name"
+  }
+};
+
+function paymentHtml(method) {
+  const m = PAYMENT_METHODS[method];
+  const amount = cartTotal.textContent;
+  return `
+    <p class="payment-amount">Pay <strong>${amount}</strong> via ${m.label}</p>
+    <p class="payment-note">${m.note}</p>
+    <div class="payment-account">
+      <span>${method === "bank" ? "Account no." : "Send money to"}</span>
+      <strong>${m.number}</strong>
+    </div>
+    <input type="text" id="paymentTrx" placeholder="${m.placeholder}" aria-label="${m.label} transaction ID" required />
+  `;
+}
+
+function renderPaymentDetails() {
+  const selected = document.querySelector('input[name="paymentMethod"]:checked');
+  paymentDetails.innerHTML = paymentHtml(selected ? selected.value : "bkash");
+}
+
+function openCheckout() {
+  const items = [];
+  cart.forEach((qty, id) => {
+    const product = PRODUCTS.find((p) => p.id === id);
+    if (product) items.push({ name: product.name, qty, price: product.price });
+  });
+  checkoutSummary.innerHTML = items
+    .map(
+      (i) => `
+      <div class="checkout-row">
+        <span>${i.name} x${i.qty}</span>
+        <strong>${CURRENCY}${(i.price * i.qty).toFixed(2)}</strong>
+      </div>`
+    )
+    .join("") +
+    `
+    <div class="checkout-row"><span>Delivery</span><strong>${cartDelivery.textContent}</strong></div>
+    <div class="checkout-row checkout-row--final"><span>Total</span><strong>${cartTotal.textContent}</strong></div>`;
+
+  renderPaymentDetails();
+  checkoutModal.classList.add("open");
+  overlay.classList.add("show");
+  checkoutModal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function closeCheckout() {
+  checkoutModal.classList.remove("open");
+  overlay.classList.remove("show");
+  checkoutModal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+checkoutClose.addEventListener("click", closeCheckout);
+overlay.addEventListener("click", () => {
+  if (checkoutModal.classList.contains("open")) closeCheckout();
+  else closeCart();
+});
+
+document.getElementById("paymentRail").addEventListener("change", () => {
+  renderPaymentDetails();
+});
+
+placeOrderBtn.addEventListener("click", () => {
+  const name = document.getElementById("checkoutName").value.trim();
+  const phone = document.getElementById("checkoutPhone").value.trim();
+  const trx = document.getElementById("paymentTrx").value.trim();
+  if (!name || !phone || !trx) {
+    showToast("Please fill in all details and the transaction ID.");
+    return;
+  }
+
+  const method = document.querySelector('input[name="paymentMethod"]:checked').value;
   const total = cartTotal.textContent;
   const orders = loadOrders();
   const items = [];
@@ -260,12 +363,19 @@ checkoutBtn.addEventListener("click", () => {
     delivery: cartDelivery.textContent,
     total,
     status: "pending",
+    payment: {
+      method,
+      trx,
+      name,
+      phone
+    },
     createdAt: new Date().toISOString()
   });
   saveOrders(orders);
-  showToast(`Order placed! Total: ${total}. Thank you for shopping with MediCart.`);
+  showToast(`Order placed via ${PAYMENT_METHODS[method].label}! Total: ${total}. We'll confirm once payment is verified.`);
   cart.clear();
   updateCartUI();
+  closeCheckout();
   closeCart();
 });
 

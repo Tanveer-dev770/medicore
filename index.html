@@ -415,6 +415,41 @@
   </aside>
   <div class="overlay" id="overlay" aria-hidden="true"></div>
 
+  <!-- ======= CHECKOUT MODAL ======= -->
+  <div class="checkout-modal" id="checkoutModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="checkout-modal-header">
+      <h3>Checkout</h3>
+      <button class="cart-close" id="checkoutClose" aria-label="Close checkout">&#10005;</button>
+    </div>
+    <div class="checkout-modal-body">
+      <div class="checkout-summary" id="checkoutSummary"></div>
+
+      <fieldset class="payment-group">
+        <legend>Choose a payment method</legend>
+        <div class="payment-rail" id="paymentRail">
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="bkash" checked />
+            <span class="payment-brand payment-brand--bkash">bKash</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="nagad" />
+            <span class="payment-brand payment-brand--nagad">Nagad</span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="bank" />
+            <span class="payment-brand payment-brand--bank">Bank</span>
+          </label>
+        </div>
+        <div class="payment-details" id="paymentDetails"></div>
+      </fieldset>
+      <div class="checkout-fields">
+        <input type="text" id="checkoutName" placeholder="Your name" aria-label="Your name" required />
+        <input type="tel" id="checkoutPhone" placeholder="Your phone number" aria-label="Your phone number" required />
+      </div>
+      <button class="btn btn-primary btn-block" id="placeOrderBtn">Place Order</button>
+    </div>
+  </div>
+
   <!-- Toast notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

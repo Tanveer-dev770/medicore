@@ -287,12 +287,14 @@ const ordersBody = document.getElementById("ordersBody");
 function renderOrders() {
   const orders = loadOrders();
   if (orders.length === 0) {
-    ordersBody.innerHTML = '<tr><td colspan="8" class="empty-row">No orders yet.</td></tr>';
+    ordersBody.innerHTML = '<tr><td colspan="10" class="empty-row">No orders yet.</td></tr>';
     return;
   }
   ordersBody.innerHTML = orders
-    .map(
-      (o) => `
+    .map((o) => {
+      const pay = o.payment || {};
+      const methodLabel = { bkash: "bKash", nagad: "Nagad", bank: "Bank" }[pay.method] || "—";
+      return `
       <tr>
         <td>#${o.id}</td>
         <td title="${esc((o.items || []).map((i) => `${i.name} x${i.qty}`).join(", "))}">
@@ -301,6 +303,14 @@ function renderOrders() {
         <td>${esc(o.subtotal != null ? CURRENCY + Number(o.subtotal).toFixed(2) : "—")}</td>
         <td>${esc(o.delivery)}</td>
         <td>${esc(o.total)}</td>
+        <td>
+          <span class="tag">${methodLabel}</span>
+          <div class="pay-trx">TrxID: ${esc(pay.trx || "—")}</div>
+        </td>
+        <td>
+          ${esc(pay.name || "—")}
+          <div class="pay-trx">${esc(pay.phone || "")}</div>
+        </td>
         <td>
           <select class="status-select" data-order-status="${o.id}">
             ${ORDER_STATUSES.map(
@@ -312,8 +322,8 @@ function renderOrders() {
         <td>
           <button class="btn btn-sm btn-danger" data-delete-order="${o.id}">Delete</button>
         </td>
-      </tr>`
-    )
+      </tr>`;
+    })
     .join("");
 }
 
