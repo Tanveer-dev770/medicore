@@ -1387,7 +1387,7 @@ textarea {
 
 .payment-rail {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.6rem;
 }
 
@@ -1425,6 +1425,10 @@ textarea {
 
 .payment-brand--bank {
   color: var(--secondary);
+}
+
+.payment-brand--cod {
+  color: var(--success);
 }
 
 .payment-option input:checked + .payment-brand {
@@ -1492,6 +1496,12 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
+}
+
+@media (max-width: 560px) {
+  .payment-rail {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 460px) {

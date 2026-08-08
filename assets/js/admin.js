@@ -293,7 +293,7 @@ function renderOrders() {
   ordersBody.innerHTML = orders
     .map((o) => {
       const pay = o.payment || {};
-      const methodLabel = { bkash: "bKash", nagad: "Nagad", bank: "Bank" }[pay.method] || "—";
+      const methodLabel = { bkash: "bKash", nagad: "Nagad", bank: "Bank", cod: "Cash on Delivery" }[pay.method] || "—";
       return `
       <tr>
         <td>#${o.id}</td>
@@ -305,7 +305,7 @@ function renderOrders() {
         <td>${esc(o.total)}</td>
         <td>
           <span class="tag">${methodLabel}</span>
-          <div class="pay-trx">TrxID: ${esc(pay.trx || "—")}</div>
+          <div class="pay-trx">${pay.method === "cod" ? "Cash on delivery" : "TrxID: " + esc(pay.trx || "—")}</div>
         </td>
         <td>
           ${esc(pay.name || "—")}

@@ -274,20 +274,32 @@ const PAYMENT_METHODS = {
     number: "AC-101-0781452",
     note: "Transfer to the account below, then enter your transaction reference.",
     placeholder: "Transaction reference / name"
+  },
+  cod: {
+    label: "Cash on Delivery",
+    note: "Pay in cash when your order arrives at your doorstep. No advance payment required.",
+    cod: true
   }
 };
 
 function paymentHtml(method) {
   const m = PAYMENT_METHODS[method];
   const amount = cartTotal.textContent;
+  const accountHtml =
+    method === "cod"
+      ? `<div class="payment-account"><span>Pay when you receive</span><strong>Cash</strong></div>`
+      : `<div class="payment-account">
+          <span>${method === "bank" ? "Account no." : "Send money to"}</span>
+          <strong>${m.number}</strong>
+        </div>`;
+  const trxInput = m.cod
+    ? ""
+    : `<input type="text" id="paymentTrx" placeholder="${m.placeholder}" aria-label="${m.label} transaction ID" required />`;
   return `
     <p class="payment-amount">Pay <strong>${amount}</strong> via ${m.label}</p>
     <p class="payment-note">${m.note}</p>
-    <div class="payment-account">
-      <span>${method === "bank" ? "Account no." : "Send money to"}</span>
-      <strong>${m.number}</strong>
-    </div>
-    <input type="text" id="paymentTrx" placeholder="${m.placeholder}" aria-label="${m.label} transaction ID" required />
+    ${accountHtml}
+    ${trxInput}
   `;
 }
 
@@ -342,13 +354,17 @@ document.getElementById("paymentRail").addEventListener("change", () => {
 placeOrderBtn.addEventListener("click", () => {
   const name = document.getElementById("checkoutName").value.trim();
   const phone = document.getElementById("checkoutPhone").value.trim();
-  const trx = document.getElementById("paymentTrx").value.trim();
-  if (!name || !phone || !trx) {
-    showToast("Please fill in all details and the transaction ID.");
+  const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+  const isCod = method === "cod";
+  const trx = isCod ? "" : document.getElementById("paymentTrx").value.trim();
+  if (!name || !phone) {
+    showToast("Please fill in your name and phone number.");
     return;
   }
-
-  const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+  if (!isCod && !trx) {
+    showToast("Please enter the transaction ID.");
+    return;
+  }
   const total = cartTotal.textContent;
   const orders = loadOrders();
   const items = [];
@@ -372,7 +388,11 @@ placeOrderBtn.addEventListener("click", () => {
     createdAt: new Date().toISOString()
   });
   saveOrders(orders);
-  showToast(`Order placed via ${PAYMENT_METHODS[method].label}! Total: ${total}. We'll confirm once payment is verified.`);
+  showToast(
+    isCod
+      ? `Order placed with Cash on Delivery! Total: ${total}. Please keep ${total} cash ready on delivery.`
+      : `Order placed via ${PAYMENT_METHODS[method].label}! Total: ${total}. We'll confirm once payment is verified.`
+  );
   cart.clear();
   updateCartUI();
   closeCheckout();
